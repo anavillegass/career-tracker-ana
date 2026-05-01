@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Carrera — Financial Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Literata:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --done: #10b981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-family: 'Literata', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  /* Progress overview */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.blue::after { background: var(--accent); }
+  .stat-card.purple::after { background: var(--accent2); }
+  .stat-card.green::after { background: var(--accent3); }
+  .stat-card.yellow::after { background: var(--warn); }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* Phase sections */
+  .phase {
+    margin-bottom: 40px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-header.purple { border-left-color: var(--accent2); }
+  .phase-header.green { border-left-color: var(--accent3); }
+
+  .phase-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .phase-duration {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+  }
+
+  .phase-toggle {
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .phase-toggle.open { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+  }
+
+  .phase-body.open {
+    display: block;
+  }
+
+  /* Category inside phase */
+  .category {
+    margin-bottom: 4px;
+  }
+
+  .cat-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 20px 8px;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: rgba(255,255,255,0.01);
+  }
+
+  /* Task rows */
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-top: none;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .task:hover { background: var(--surface2); }
+
+  .task.done {
+    opacity: 0.5;
+  }
+
+  .task.done .task-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .task.done .checkbox {
+    background: var(--done);
+    border-color: var(--done);
+  }
+
+  .task.done .checkbox::after {
+    content: '✓';
+    font-size: 11px;
+    color: white;
+    font-weight: 700;
+  }
+
+  .task-content { flex: 1; }
+
+  .task-title {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .tag.free { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
+  .tag.paid { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+  .tag.cert { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .tag.weekly { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+  .tag.resource { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+
+  .task-link {
+    font-size: 10px;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,212,255,0.3);
+    padding-bottom: 1px;
+    transition: color 0.2s;
+  }
+
+  .task-link:hover { color: white; }
+
+  .task-week {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Weekly log */
+  .weekly-log {
+    margin-top: 48px;
+    margin-bottom: 48px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .week-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .week-card:hover { border-color: var(--accent); }
+
+  .week-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .week-focus {
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .week-status {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-dot.pending { background: var(--border); }
+  .status-dot.active { background: var(--warn); }
+  .status-dot.done { background: var(--done); }
+
+  .status-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Notes area */
+  .notes-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-top: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  /* Resources section */
+  .resources {
+    margin-top: 48px;
+  }
+
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .resource-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .resource-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .resource-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .resource-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .resource-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="badge">Financial Intelligence Career Plan</div>
+    <h1>De Ingeniera de Datos<br>a Experta Global en AML/FinCrime</h1>
+    <p class="subtitle">Plan de 36 meses · Cumplimiento · Crypto · IA · Inglés · Consultoría Internacional</p>
+  </header>
+
+  <!-- Stats overview -->
+  <div class="overview">
+    <div class="stat-card blue">
+      <div class="stat-label">Progreso Total</div>
+      <div class="stat-value" id="pct">0%</div>
+      <div class="stat-sub" id="done-count">0 de 0 tareas</div>
+      <div class="progress-bar"><div class="progress-fill" id="main-bar" style="background:var(--accent);width:0%"></div></div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Fase Actual</div>
+      <div class="stat-value">FASE 1</div>
+      <div class="stat-sub">Meses 1–12</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Meta Salarial</div>
+      <div class="stat-value">$150k</div>
+      <div class="stat-sub">USD/año remoto</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-label">Tiempo Diario</div>
+      <div class="stat-value">1–2h</div>
+      <div class="stat-sub">Hábito mínimo</div>
+    </div>
+  </div>
+
+  <!-- =================== FASE 1 =================== -->
+  <div class="phase">
+    <div class="phase-header blue" onclick="togglePhase(this)">
+      <span class="phase-num">FASE 01</span>
+      <span class="phase-title">Fundamentos: Inglés + Certificaciones Base + IA Aplicada</span>
+      <span class="phase-duration">Meses 1–12</span>
+      <span class="phase-toggle open">▼</span>
+    </div>
+    <div class="phase-body open">
+
+      <div class="category">
+        <div class="cat-title">🗣️ Inglés — Prioridad #1</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Diagnóstico inicial: hacer test de nivel en EF SET o British Council</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag weekly">Semana 1</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.efset.org" target="_blank">efset.org</a></div>
+          </div>
+          <div class="task-week">S1</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Contratar tutor de inglés financiero en iTalki (2x semana, 1h c/u)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$30-50/mes</span>
+              <span class="tag weekly">Semana 1 — continuo</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.italki.com" target="_blank">italki.com</a></div>
+          </div>
+          <div class="task-week">S1+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Leer 1 reporte de FATF o Chainalysis por semana en inglés (subrayar vocabulario)</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag weekly">Semanal</span>
+            </div>
+            <div class="task-meta">
+              <a class="task-link" href="https://www.fatf-gafi.org/en/publications.html" target="_blank">fatf-gafi.org</a> · 
+              <a class="task-link" href="https://www.chainalysis.com/blog/" target="_blank">chainalysis.com/blog</a>
+            </div>
+          </div>
+          <div class="task-week">S2+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Ver 30 min/día de contenido AML/fintech en inglés (YouTube, podcasts)</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag weekly">Diario</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.youtube.com/@AMLRightSource" target="_blank">AML Right Source (YouTube)</a></div>
+          </div>
+          <div class="task-week">S1+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Alcanzar nivel B2 verificado (test EF SET al mes 6 y mes 12)</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag weekly">Mes 6 + Mes 12</span>
+            </div>
+          </div>
+          <div class="task-week">M6/M12</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🏆 Certificación CAMS</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Registrarse en ACAMS y descargar el Study Guide oficial (disponible en español)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$1,295 USD exam</span>
+              <span class="tag cert">Certificación</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.acams.org/en/certifications/cams" target="_blank">acams.org/cams</a></div>
+          </div>
+          <div class="task-week">M1</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Estudiar 45 min/día los 4 módulos CAMS (Riesgo, Detección, Investigación, Cumplimiento)</div>
+            <div class="task-meta">
+              <span class="tag weekly">Diario M1–M5</span>
+            </div>
+          </div>
+          <div class="task-week">M1–5</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Hacer examen práctica CAMS (mínimo 3 simulacros antes del examen real)</div>
+            <div class="task-meta">
+              <span class="tag free">Incluido en membresía</span>
+            </div>
+          </div>
+          <div class="task-week">M5</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">✅ Presentar y aprobar examen CAMS</div>
+            <div class="task-meta">
+              <span class="tag cert">Meta Mes 6</span>
+            </div>
+          </div>
+          <div class="task-week">M6</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🔗 Crypto AML — Chainalysis</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Completar Chainalysis Reactor Certification (curso gratuito, ~10 horas)</div>
+            <div class="task-meta">
+              <span class="tag free">100% Gratis</span>
+              <span class="tag cert">Certificación</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://academy.chainalysis.com" target="_blank">academy.chainalysis.com</a></div>
+          </div>
+          <div class="task-week">M2–3</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Completar TRM Labs Free Certification — Crypto Investigations Fundamentals</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag cert">Certificación</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.trmlabs.com/training" target="_blank">trmlabs.com/training</a></div>
+          </div>
+          <div class="task-week">M3–4</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Leer el Crypto Crime Report anual de Chainalysis completo</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.chainalysis.com/crypto-crime-report/" target="_blank">chainalysis.com/crypto-crime-report</a></div>
+          </div>
+          <div class="task-week">M1</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🤖 IA Aplicada a Financial Crime</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Curso: "Machine Learning for Anti-Money Laundering" en Coursera (U. de Michigan)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$49/mes Coursera</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.coursera.org" target="_blank">coursera.org</a></div>
+          </div>
+          <div class="task-week">M4–6</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Aprender a usar Python para análisis de grafos de transacciones (NetworkX + Neo4j básico)</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://networkx.org/documentation/stable/tutorial.html" target="_blank">networkx.org tutorial</a></div>
+          </div>
+          <div class="task-week">M5–8</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Construir un pequeño proyecto propio: detector de patrones sospechosos en dataset público de transacciones crypto</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.kaggle.com/datasets?search=money+laundering" target="_blank">Kaggle datasets AML</a></div>
+          </div>
+          <div class="task-week">M7–10</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">💼 LinkedIn y Marca Personal</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Reescribir perfil de LinkedIn en inglés con keywords: AML, Financial Intelligence, Crypto Compliance, Sanctions</div>
+            <div class="task-meta"><span class="tag weekly">Semana 2</span></div>
+          </div>
+          <div class="task-week">S2</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Publicar 1 post/semana en LinkedIn sobre un caso de crimen financiero o crypto que hayas leído</div>
+            <div class="task-meta"><span class="tag weekly">Semanal desde M2</span></div>
+          </div>
+          <div class="task-week">M2+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Conectar con 5 profesionales de AML/crypto compliance por semana en LinkedIn</div>
+            <div class="task-meta"><span class="tag weekly">Semanal</span></div>
+          </div>
+          <div class="task-week">M1+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =================== FASE 2 =================== -->
+  <div class="phase">
+    <div class="phase-header purple" onclick="togglePhase(this)">
+      <span class="phase-num">FASE 02</span>
+      <span class="phase-title">Especialización: Riesgo de Modelos, Geopolítica y Posicionamiento Internacional</span>
+      <span class="phase-duration">Meses 13–24</span>
+      <span class="phase-toggle">▼</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="category">
+        <div class="cat-title">🏅 Certificación CFCS</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Registrarse en ACFCS y preparar el examen CFCS (Certified Financial Crime Specialist)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$595 USD</span>
+              <span class="tag cert">Certificación</span>
+            </div>
+            <div class="task-meta"><a class="task-link" href="https://www.acfcs.org/cfcs-certification" target="_blank">acfcs.org/cfcs</a></div>
+          </div>
+          <div class="task-week">M13</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">✅ Aprobar examen CFCS</div>
+            <div class="task-meta"><span class="tag cert">Meta Mes 16</span></div>
+          </div>
+          <div class="task-week">M16</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🌍 Geopolítica y Sanciones Internacionales</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Estudiar el framework de sanciones OFAC (EE.UU.) y su aplicación práctica</div>
+            <div class="task-meta"><span class="tag free">Gratis</span></div>
+            <div class="task-meta"><a class="task-link" href="https://ofac.treasury.gov" target="_blank">ofac.treasury.gov</a></div>
+          </div>
+          <div class="task-week">M13–14</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Tomar curso de Sanctions Compliance en ACAMS (online)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$299</span>
+              <span class="tag cert">Especialización</span>
+            </div>
+          </div>
+          <div class="task-week">M14–16</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Leer semanalmente: RUSI, Bellingcat, C4ADS — análisis geopolítico aplicado a finanzas</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis</span>
+              <span class="tag weekly">Semanal</span>
+            </div>
+            <div class="task-meta">
+              <a class="task-link" href="https://rusi.org" target="_blank">rusi.org</a> · 
+              <a class="task-link" href="https://www.bellingcat.com" target="_blank">bellingcat.com</a>
+            </div>
+          </div>
+          <div class="task-week">M13+</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🤖 IA Avanzada — MLOps + Explainable AI</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Curso: MLOps Specialization (DeepLearning.AI + Andrew Ng) en Coursera</div>
+            <div class="task-meta"><span class="tag paid">~$49/mes</span></div>
+            <div class="task-meta"><a class="task-link" href="https://www.coursera.org/specializations/machine-learning-engineering-for-production-mlops" target="_blank">MLOps Specialization</a></div>
+          </div>
+          <div class="task-week">M13–17</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Aprender Explainable AI (SHAP, LIME) aplicado a modelos de detección de fraude</div>
+            <div class="task-meta"><span class="tag free">Gratis</span></div>
+            <div class="task-meta"><a class="task-link" href="https://shap.readthedocs.io" target="_blank">shap.readthedocs.io</a></div>
+          </div>
+          <div class="task-week">M16–18</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Construir un proyecto de RAG (LLM + base de datos regulatoria) para consultar normativas AML automáticamente</div>
+            <div class="task-meta"><span class="tag free">Gratis</span></div>
+            <div class="task-meta"><a class="task-link" href="https://docs.anthropic.com" target="_blank">docs.anthropic.com</a></div>
+          </div>
+          <div class="task-week">M18–22</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🌐 Inglés Nivel C1 + Presencia Internacional</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Alcanzar C1 verificado en inglés (test Cambridge o IELTS)</div>
+            <div class="task-meta">
+              <span class="tag paid">~$250 examen</span>
+              <span class="tag cert">Meta Mes 18</span>
+            </div>
+          </div>
+          <div class="task-week">M18</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Presentar una ponencia o panel en una conferencia regional de AML (ACAMS Latin America)</div>
+            <div class="task-meta"><span class="tag weekly">Meta Mes 20–24</span></div>
+            <div class="task-meta"><a class="task-link" href="https://www.acams.org/en/conferences" target="_blank">acams.org/conferences</a></div>
+          </div>
+          <div class="task-week">M20–24</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Publicar 1 artículo técnico en LinkedIn o Medium sobre IA + AML (en inglés)</div>
+            <div class="task-meta"><span class="tag weekly">Meta Mes 15</span></div>
+          </div>
+          <div class="task-week">M15</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =================== FASE 3 =================== -->
+  <div class="phase">
+    <div class="phase-header green" onclick="togglePhase(this)">
+      <span class="phase-num">FASE 03</span>
+      <span class="phase-title">Ingresos Altos: Consultoría Internacional o Rol Senior Remoto</span>
+      <span class="phase-duration">Meses 25–36</span>
+      <span class="phase-toggle">▼</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="category">
+        <div class="cat-title">💰 Consultoría Independiente</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Definir propuesta de valor: "Implemento sistemas de IA para detección AML en bancos y fintechs"</div>
+            <div class="task-meta"><span class="tag weekly">Mes 25</span></div>
+          </div>
+          <div class="task-week">M25</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Crear portafolio con 3 casos de estudio (anonimizados) de tu trabajo actual</div>
+            <div class="task-meta"><span class="tag weekly">M25–27</span></div>
+          </div>
+          <div class="task-week">M25–27</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Registrarse como consultora en Toptal o Expert360 (plataformas para consultores senior en finanzas/tech)</div>
+            <div class="task-meta">
+              <span class="tag free">Gratis aplicar</span>
+            </div>
+            <div class="task-meta">
+              <a class="task-link" href="https://www.toptal.com" target="_blank">toptal.com</a> · 
+              <a class="task-link" href="https://expert360.com" target="_blank">expert360.com</a>
+            </div>
+          </div>
+          <div class="task-week">M27</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Conseguir primer cliente de consultoría (banco mediano o fintech en LATAM o España)</div>
+            <div class="task-meta"><span class="tag cert">Meta Mes 30</span></div>
+          </div>
+          <div class="task-week">M30</div>
+        </div>
+      </div>
+
+      <div class="category">
+        <div class="cat-title">🚀 Roles Remotos Internacionales ($120k–$200k USD)</div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Aplicar a roles en Chainalysis, Elliptic, TRM Labs — buscar en LinkedIn "AML analyst remote"</div>
+            <div class="task-meta"><span class="tag weekly">M25+</span></div>
+            <div class="task-meta">
+              <a class="task-link" href="https://www.chainalysis.com/careers/" target="_blank">chainalysis.com/careers</a> · 
+              <a class="task-link" href="https://www.elliptic.co/careers" target="_blank">elliptic.co/careers</a>
+            </div>
+          </div>
+          <div class="task-week">M25+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Aplicar a roles en Big4 (Deloitte, KPMG, PwC) en su práctica de Financial Crime — trabajo remoto desde LATAM</div>
+            <div class="task-meta"><span class="tag weekly">M28+</span></div>
+          </div>
+          <div class="task-week">M28+</div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="checkbox"></div>
+          <div class="task-content">
+            <div class="task-title">Explorar posiciones en organismos internacionales: UNODC, FATF, Banco Mundial, FMI</div>
+            <div class="task-meta"><span class="tag weekly">M30+</span></div>
+            <div class="task-meta"><a class="task-link" href="https://careers.un.org" target="_blank">careers.un.org</a></div>
+          </div>
+          <div class="task-week">M30+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Weekly Tracker -->
+  <div class="weekly-log">
+    <div class="section-title">📅 Tracker Semanal</div>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <!-- Resources -->
+  <div class="resources">
+    <div class="section-title">📚 Recursos Clave</div>
+    <div class="resource-grid">
+      <a class="resource-card" href="https://www.acams.org" target="_blank">
+        <div class="resource-icon">🏆</div>
+        <div>
+          <div class="resource-name">ACAMS</div>
+          <div class="resource-desc">Certificación CAMS — el pasaporte global de AML. Disponible en español.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://academy.chainalysis.com" target="_blank">
+        <div class="resource-icon">🔗</div>
+        <div>
+          <div class="resource-name">Chainalysis Academy</div>
+          <div class="resource-desc">Certificaciones gratuitas de crypto AML. Estándar de la industria.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.fatf-gafi.org" target="_blank">
+        <div class="resource-icon">🌍</div>
+        <div>
+          <div class="resource-name">FATF-GAFI</div>
+          <div class="resource-desc">Reportes oficiales internacionales de AML. Leer en inglés semanalmente.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.italki.com" target="_blank">
+        <div class="resource-icon">🗣️</div>
+        <div>
+          <div class="resource-name">iTalki</div>
+          <div class="resource-desc">Tutores de inglés financiero. Busca profesores especializados en business English.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.coursera.org/specializations/machine-learning-engineering-for-production-mlops" target="_blank">
+        <div class="resource-icon">🤖</div>
+        <div>
+          <div class="resource-name">MLOps Specialization</div>
+          <div class="resource-desc">DeepLearning.AI + Andrew Ng. El mejor curso de MLOps en producción.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.bellingcat.com" target="_blank">
+        <div class="resource-icon">🔍</div>
+        <div>
+          <div class="resource-name">Bellingcat</div>
+          <div class="resource-desc">Investigación geopolítica y OSINT. Perfecto para tu perfil de actores en contextos de riesgo.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://rusi.org/topic/financial-crime" target="_blank">
+        <div class="resource-icon">📊</div>
+        <div>
+          <div class="resource-name">RUSI Financial Crime</div>
+          <div class="resource-desc">Think tank de seguridad financiera. Análisis de alto nivel sobre crimen financiero global.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.trmlabs.com/training" target="_blank">
+        <div class="resource-icon">⛓️</div>
+        <div>
+          <div class="resource-name">TRM Labs Training</div>
+          <div class="resource-desc">Certificación gratuita en crypto investigations. Complemento esencial al Chainalysis cert.</div>
+        </div>
+      </a>
+      <a class="resource-card" href="https://ofac.treasury.gov" target="_blank">
+        <div class="resource-icon">🏛️</div>
+        <div>
+          <div class="resource-name">OFAC Treasury</div>
+          <div class="resource-desc">Framework oficial de sanciones de EE.UU. Lectura obligatoria para cumplimiento internacional.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div style="margin-top:40px;">
+    <div class="section-title">📝 Notas Semanales</div>
+    <div class="notes-area">
+      <textarea id="globalNotes" placeholder="Escribe aquí tus reflexiones, obstáculos, logros de la semana..." oninput="saveNotes()"></textarea>
+    </div>
+  </div>
+
+  <footer>
+    Financial Intelligence Career Tracker · Construido con Claude · Actualiza tu progreso cada semana
+  </footer>
+
+</div>
+
+<script>
+  // ---- Toggle phases ----
+  function togglePhase(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.phase-toggle');
+    body.classList.toggle('open');
+    toggle.classList.toggle('open');
+  }
+
+  // ---- Toggle tasks ----
+  function toggleTask(task) {
+    task.classList.toggle('done');
+    saveState();
+    updateStats();
+  }
+
+  // ---- Stats ----
+  function updateStats() {
+    const all = document.querySelectorAll('.task');
+    const done = document.querySelectorAll('.task.done');
+    const pct = all.length ? Math.round((done.length / all.length) * 100) : 0;
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('done-count').textContent = done.length + ' de ' + all.length + ' tareas';
+    document.getElementById('main-bar').style.width = pct + '%';
+  }
+
+  // ---- Weekly tracker ----
+  const weeks = [
+    { n: 'Semana 1', focus: 'Test de inglés · Diagnóstico · Perfil LinkedIn en inglés · Registrarse ACAMS' },
+    { n: 'Semana 2', focus: 'Primer tutor iTalki · Leer reporte FATF · Empezar Study Guide CAMS' },
+    { n: 'Semana 3', focus: 'Chainalysis Reactor Cert (iniciar) · Leer Crypto Crime Report' },
+    { n: 'Semana 4', focus: 'Primer post LinkedIn · Conectar 5 profesionales AML · Módulo 1 CAMS completo' },
+    { n: 'Mes 2', focus: 'Chainalysis cert completa · Módulo 2 CAMS · 30 min inglés diario' },
+    { n: 'Mes 3', focus: 'TRM Labs cert · Módulo 3 CAMS · Publicar 4 posts LinkedIn' },
+    { n: 'Mes 4', focus: 'Curso ML para AML (Coursera) · Módulo 4 CAMS · Test inglés intermedio' },
+    { n: 'Mes 5', focus: '3 simulacros examen CAMS · NetworkX básico · Inglés B2 aproximándose' },
+    { n: 'Mes 6', focus: '🏆 EXAMEN CAMS · Test EF SET B2 · Evaluar progreso general' },
+    { n: 'Mes 7-9', focus: 'Proyecto Python análisis transacciones · Posts técnicos LinkedIn · Inglés diario' },
+    { n: 'Mes 10-12', focus: 'Proyecto completo en GitHub · Test inglés final año 1 · Planear Fase 2' },
+    { n: 'Mes 13-16', focus: 'Preparar CFCS · Curso sanciones OFAC · MLOps Specialization' },
+    { n: 'Mes 17-20', focus: '🏆 CFCS aprobado · C1 inglés · Proyecto RAG + normativas AML' },
+    { n: 'Mes 21-24', focus: 'Ponencia ACAMS LATAM · Artículo técnico en inglés · Portafolio consultoría' },
+    { n: 'Mes 25-30', focus: 'Aplicar roles internacionales · Primer cliente consultoría · Toptal/Expert360' },
+    { n: 'Mes 31-36', focus: '🚀 Rol senior remoto $150k+ o consultoría establecida · Revisión y siguiente meta' },
+  ];
+
+  function buildWeekGrid() {
+    const grid = document.getElementById('weekGrid');
+    const saved = JSON.parse(localStorage.getItem('weekStatus') || '{}');
+    weeks.forEach((w, i) => {
+      const status = saved[i] || 'pending';
+      const card = document.createElement('div');
+      card.className = 'week-card';
+      card.innerHTML = `
+        <div class="week-num">${w.n}</div>
+        <div class="week-focus">${w.focus}</div>
+        <div class="week-status">
+          <div class="status-dot ${status}"></div>
+          <select class="status-label" style="background:transparent;border:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;outline:none;" onchange="setWeekStatus(${i}, this.value)">
+            <option value="pending" ${status==='pending'?'selected':''}>PENDIENTE</option>
+            <option value="active" ${status==='active'?'selected':''}>EN PROGRESO</option>
+            <option value="done" ${status==='done'?'selected':''}>COMPLETADO</option>
+          </select>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function setWeekStatus(i, val) {
+    const saved = JSON.parse(localStorage.getItem('weekStatus') || '{}');
+    saved[i] = val;
+    localStorage.setItem('weekStatus', JSON.stringify(saved));
+    buildWeekGrid();
+    document.getElementById('weekGrid').innerHTML = '';
+    buildWeekGrid();
+  }
+
+  // ---- Persistence ----
+  function saveState() {
+    const tasks = document.querySelectorAll('.task');
+    const state = Array.from(tasks).map(t => t.classList.contains('done'));
+    localStorage.setItem('taskState', JSON.stringify(state));
+  }
+
+  function loadState() {
+    const state = JSON.parse(localStorage.getItem('taskState') || '[]');
+    const tasks = document.querySelectorAll('.task');
+    tasks.forEach((t, i) => {
+      if (state[i]) t.classList.add('done');
+    });
+  }
+
+  function saveNotes() {
+    localStorage.setItem('globalNotes', document.getElementById('globalNotes').value);
+  }
+
+  function loadNotes() {
+    const n = localStorage.getItem('globalNotes');
+    if (n) document.getElementById('globalNotes').value = n;
+  }
+
+  // ---- Init ----
+  buildWeekGrid();
+  loadState();
+  loadNotes();
+  updateStats();
+</script>
+</body>
+</html>
